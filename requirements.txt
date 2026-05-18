@@ -9,3 +9,4 @@ Sastrawi
 wordcloud
 seaborn
 matplotlib
+gunicorn
