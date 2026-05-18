@@ -1,0 +1,11 @@
+flask
+pandas
+openpyxl
+scikit-learn>=1.0.0
+nltk
+numpy
+joblib>=1.2.0
+Sastrawi
+wordcloud
+seaborn
+matplotlib

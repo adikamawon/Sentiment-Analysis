@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Sentiment Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Work+Sans:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#d0d1ff",
+                        "on-tertiary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#bfc2ff",
+                        "tertiary-fixed": "#72ff70",
+                        "surface-bright": "#fff9ed",
+                        "inverse-primary": "#e3c600",
+                        "on-surface": "#1e1c10",
+                        "primary-fixed": "#ffe24b",
+                        "primary-fixed-dim": "#e3c600",
+                        "inverse-on-surface": "#f8f0dd",
+                        "surface-variant": "#e9e2cf",
+                        "background": "#fff9ed",
+                        "outline": "#7d775f",
+                        "surface-tint": "#6d5e00",
+                        "surface-dim": "#e1dac7",
+                        "secondary-fixed": "#e0e0ff",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e9e2cf",
+                        "on-tertiary-fixed": "#002203",
+                        "primary-container": "#ffde03",
+                        "inverse-surface": "#343024",
+                        "secondary": "#0b00e7",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#fbf3e0",
+                        "tertiary": "#006e16",
+                        "surface-container-high": "#efe8d5",
+                        "on-background": "#1e1c10",
+                        "secondary-container": "#3338fe",
+                        "on-primary-container": "#716200",
+                        "tertiary-container": "#47ff55",
+                        "on-secondary-fixed": "#02006d",
+                        "outline-variant": "#cfc6ab",
+                        "surface": "#fff9ed",
+                        "tertiary-fixed-dim": "#00e639",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#211b00",
+                        "on-secondary-fixed-variant": "#0e05ec",
+                        "on-tertiary-container": "#007217",
+                        "on-surface-variant": "#4c4732",
+                        "surface-container": "#f5edda",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#524600",
+                        "error": "#ba1a1a",
+                        "on-primary": "#ffffff",
+                        "primary": "#6d5e00",
+                        "on-tertiary-fixed-variant": "#00530e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "md": "24px",
+                        "xs": "4px",
+                        "xl": "80px",
+                        "base": "8px",
+                        "sm": "12px",
+                        "gutter": "24px",
+                        "lg": "48px",
+                        "margin-desktop": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Montserrat"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-xl": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-bold": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "900"}],
+                        "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "headline-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "900"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "800"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "900"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-bold": ["14px", {"lineHeight": "1.2", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .neo-shadow-sm { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
+        .neo-shadow-md { box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); }
+        .active-press:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0px 0px rgba(0,0,0,1); }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md">
+    <div class="min-h-screen bg-background">
+        <!-- Header -->
+        <header class="bg-primary-container border-b-4 border-outline p-6 neo-shadow-md">
+            <div class="container mx-auto">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center neo-shadow-sm">
+                            <span class="material-symbols-outlined text-on-primary text-2xl">analytics</span>
+                        </div>
+                        <div>
+                            <h1 class="text-headline-lg text-on-primary-container font-headline-xl m-0">ANALISIS SENTIMEN</h1>
+                            <p class="text-body-md text-on-primary-container/80 m-0">Dashboard Analisis Sentimen Algoritma Support Vector Machine</p>
+                        </div>
+                    </div>
+                    <button id="theme-toggle" class="bg-secondary-container text-on-secondary-container px-4 py-2 rounded-lg neo-shadow-sm active-press font-label-bold border-2 border-outline">
+                        <span class="material-symbols-outlined mr-2">dark_mode</span>
+                        Toggle Theme
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-6 py-8">
+            <!-- Upload Section -->
+            <section class="bg-surface border-4 border-outline rounded-xl p-8 neo-shadow-md mb-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-headline-md text-on-surface font-headline-md mb-2">Upload Dataset</h2>
+                    <p class="text-body-md text-on-surface-variant">Unggah file CSV Anda yang berisi kolom teks untuk analisis sentimen.</p>
+                </div>
+                
+                <form id="analyze-form" class="max-w-md mx-auto">
+                    <div class="mb-6">
+                        <label class="block text-label-bold text-on-surface mb-2">Select CSV File</label>
+                        <input type="file" id="analyze-file" accept=".csv" required
+                               class="w-full px-4 py-3 bg-surface-container border-4 border-outline rounded-lg neo-shadow-sm active-press file:bg-primary file:text-on-primary file:border-none file:rounded file:px-4 file:py-2 file:mr-4 file:font-label-bold hover:file:bg-primary-fixed-dim">
+                    </div>
+                    <button type="submit" class="w-full bg-tertiary text-on-tertiary px-6 py-4 rounded-lg neo-shadow-sm active-press font-label-bold border-4 border-outline hover:bg-tertiary-fixed-dim transition-colors">
+                        <span class="material-symbols-outlined mr-2">play_arrow</span>
+                        Start Analysis
+                    </button>
+                </form>
+            </section>
+
+            <!-- Loading Section -->
+            <section id="loading" class="bg-surface border-4 border-outline rounded-xl p-8 neo-shadow-md mb-8 hidden">
+                <div class="text-center">
+                    <div class="inline-block w-16 h-16 border-4 border-outline border-t-tertiary rounded-full animate-spin mb-4"></div>
+                    <h3 class="text-headline-md text-on-surface font-headline-md mb-2">Processing Data</h3>
+                    <p class="text-body-md text-on-surface-variant">Proses ini mungkin membutuhkan waktu 5-10 menit untuk akurasi optimal karena proses normalisasi dan stemming teks.</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results" class="hidden">
+                <!-- Metrics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md text-center">
+                        <div class="w-12 h-12 bg-primary-container rounded-full flex items-center justify-center mx-auto mb-4 neo-shadow-sm">
+                            <span class="material-symbols-outlined text-on-primary-container text-2xl">dataset</span>
+                        </div>
+                        <h3 class="text-label-bold text-on-surface mb-2">Total Reviews</h3>
+                        <p class="text-headline-lg text-on-surface font-headline-lg m-0" id="total-data">-</p>
+                    </div>
+                    
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md text-center">
+                        <div class="w-12 h-12 bg-tertiary-container rounded-full flex items-center justify-center mx-auto mb-4 neo-shadow-sm">
+                            <span class="material-symbols-outlined text-on-tertiary-container text-2xl">thumb_up</span>
+                        </div>
+                        <h3 class="text-label-bold text-on-surface mb-2">Positive</h3>
+                        <p class="text-headline-lg text-tertiary font-headline-lg m-0" id="pos-data">-</p>
+                    </div>
+                    
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md text-center">
+                        <div class="w-12 h-12 bg-error-container rounded-full flex items-center justify-center mx-auto mb-4 neo-shadow-sm">
+                            <span class="material-symbols-outlined text-on-error-container text-2xl">thumb_down</span>
+                        </div>
+                        <h3 class="text-label-bold text-on-surface mb-2">Negative</h3>
+                        <p class="text-headline-lg text-error font-headline-lg m-0" id="neg-data">-</p>
+                    </div>
+                </div>
+
+                <!-- Accuracy Card -->
+                <div class="bg-surface border-4 border-outline rounded-xl p-8 neo-shadow-md mb-8 text-center">
+                    <div class="w-16 h-16 bg-secondary-container rounded-full flex items-center justify-center mx-auto mb-4 neo-shadow-sm">
+                        <span class="material-symbols-outlined text-on-secondary-container text-3xl">verified</span>
+                    </div>
+                    <h3 class="text-headline-md text-on-surface font-headline-md mb-2">Model Accuracy</h3>
+                    <p class="text-headline-xl text-secondary font-headline-xl m-0" id="accuracy-val">N/A</p>
+                    <p class="text-body-md text-on-surface-variant mt-2">SVM Model Performance Score</p>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Sentiment Distribution -->
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md">
+                        <h3 class="text-headline-md text-on-surface font-headline-md mb-4 flex items-center">
+                            <span class="material-symbols-outlined mr-2">pie_chart</span>
+                            Sentiment Distribution
+                        </h3>
+                        <div class="aspect-square">
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Word Frequency -->
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md">
+                        <h3 class="text-headline-md text-on-surface font-headline-md mb-4 flex items-center">
+                            <span class="material-symbols-outlined mr-2">bar_chart</span>
+                            Word Frequency
+                        </h3>
+                        <div class="aspect-square bg-surface-container rounded-lg border-2 border-outline p-4">
+                            <img id="word-freq-img" src="" alt="Word Frequency Chart" class="w-full h-full object-contain hidden">
+                            <div class="flex items-center justify-center h-full text-on-surface-variant hidden" id="word-freq-placeholder">
+                                <span class="material-symbols-outlined text-4xl mr-2">image</span>
+                                Chart will appear here
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Clouds -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md">
+                        <h3 class="text-headline-md text-tertiary font-headline-md mb-4 flex items-center">
+                            <span class="material-symbols-outlined mr-2">cloud</span>
+                            Positive WordCloud
+                        </h3>
+                        <div class="aspect-square bg-surface-container rounded-lg border-2 border-outline p-4">
+                            <img id="wordcloud-pos-img" src="" alt="Positive WordCloud" class="w-full h-full object-contain hidden">
+                            <div class="flex items-center justify-center h-full text-on-surface-variant hidden" id="wc-pos-placeholder">
+                                <span class="material-symbols-outlined text-4xl mr-2">image</span>
+                                Word cloud will appear here
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md">
+                        <h3 class="text-headline-md text-error font-headline-md mb-4 flex items-center">
+                            <span class="material-symbols-outlined mr-2">cloud</span>
+                            Negative WordCloud
+                        </h3>
+                        <div class="aspect-square bg-surface-container rounded-lg border-2 border-outline p-4">
+                            <img id="wordcloud-neg-img" src="" alt="Negative WordCloud" class="w-full h-full object-contain hidden">
+                            <div class="flex items-center justify-center h-full text-on-surface-variant hidden" id="wc-neg-placeholder">
+                                <span class="material-symbols-outlined text-4xl mr-2">image</span>
+                                Word cloud will appear here
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix -->
+                <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md mb-8">
+                    <h3 class="text-headline-md text-on-surface font-headline-md mb-4 flex items-center">
+                        <span class="material-symbols-outlined mr-2">table_chart</span>
+                        Confusion Matrix
+                    </h3>
+                    <div class="aspect-square bg-surface-container rounded-lg border-2 border-outline p-4 max-w-md mx-auto">
+                        <img id="confusion-matrix-img" src="" alt="Confusion Matrix" class="w-full h-full object-contain hidden">
+                        <div class="flex items-center justify-center h-full text-on-surface-variant hidden" id="cm-placeholder">
+                            <span class="material-symbols-outlined text-4xl mr-2">image</span>
+                            Matrix will appear here
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Results -->
+                <div class="bg-surface border-4 border-outline rounded-xl p-6 neo-shadow-md">
+                    <h3 class="text-headline-md text-on-surface font-headline-md mb-4 flex items-center">
+                        <span class="material-symbols-outlined mr-2">list</span>
+                        Sample Predictions
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="border-b-2 border-outline">
+                                    <th class="text-left py-3 px-4 text-label-bold text-on-surface">Review Text</th>
+                                    <th class="text-left py-3 px-4 text-label-bold text-on-surface">Sentiment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="preview-table" class="divide-y divide-outline">
+                                <!-- Sample rows will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script>
+        let chart = null;
+
+        // Theme toggle functionality
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        document.getElementById('analyze-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('file', document.getElementById('analyze-file').files[0]);
+            
+            toggleLoading(true);
+            try {
+                const res = await fetch('/analyze', { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                displayResults(data);
+            } catch (error) {
+                alert('An error occurred during analysis. Please try again.');
+                console.error(error);
+            } finally {
+                toggleLoading(false);
+            }
+        };
+
+        function toggleLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+            document.getElementById('results').classList.toggle('hidden', show);
+        }
+
+        function displayResults(data) {
+            // Update metrics
+            document.getElementById('total-data').innerText = data.total || 0;
+            document.getElementById('pos-data').innerText = data.positive || 0;
+            document.getElementById('neg-data').innerText = data.negative || 0;
+            document.getElementById('accuracy-val').innerText = (data.accuracy && data.accuracy !== "N/A") ? data.accuracy + "%" : "N/A";
+            
+            // Display images with fallbacks
+            displayImage('wordcloud-pos-img', data.wordcloud_positive, 'wc-pos-placeholder');
+            displayImage('wordcloud-neg-img', data.wordcloud_negative, 'wc-neg-placeholder');
+            displayImage('confusion-matrix-img', data.confusion_matrix, 'cm-placeholder');
+            displayImage('word-freq-img', data.word_frequency_chart, 'word-freq-placeholder');
+
+            // Preview table
+            const tbody = document.getElementById('preview-table');
+            tbody.innerHTML = '';
+            if (data.results && data.results.length > 0) {
+                data.results.slice(0, 10).forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-surface-container transition-colors';
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 text-body-md text-on-surface">${row.text || ''}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-label-sm font-label-bold ${
+                                row.prediction === 'positif' 
+                                    ? 'bg-tertiary-container text-on-tertiary-container' 
+                                    : 'bg-error-container text-on-error-container'
+                            }">
+                                ${row.prediction || 'N/A'}
+                            </span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Chart
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            if (chart) chart.destroy();
+            
+            const total = (data.positive || 0) + (data.negative || 0);
+            
+            chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Positive', 'Negative'],
+                    datasets: [{
+                        data: [data.positive || 0, data.negative || 0],
+                        backgroundColor: ['#47ff55', '#ffdad6'],
+                        borderColor: ['#006e16', '#ba1a1a'],
+                        borderWidth: 4
+                    }]
+                },
+                plugins: [ChartDataLabels],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Work Sans',
+                                    size: 14,
+                                    weight: '500'
+                                },
+                                color: '#1e1c10'
+                            }
+                        },
+                        datalabels: {
+                            formatter: (value, ctx) => {
+                                if (total === 0) return '0%';
+                                let percentage = (value * 100 / total).toFixed(1) + "%";
+                                return percentage;
+                            },
+                            color: '#1e1c10',
+                            font: { 
+                                weight: '700', 
+                                size: 16,
+                                family: 'JetBrains Mono'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayImage(imgId, base64Data, placeholderId) {
+            const img = document.getElementById(imgId);
+            const placeholder = document.getElementById(placeholderId);
+            
+            if (base64Data) {
+                img.src = 'data:image/png;base64,' + base64Data;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                img.src = '';
+            }
+        }
+    </script>
+</body>
+</html>

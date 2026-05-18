@@ -1,0 +1,21 @@
+text,sentiment
+Saya sangat senang hari ini,positif
+Produk ini sangat bagus dan berkualitas,positif
+Pelayanannya sangat ramah,positif
+Aplikasi ini memudahkan hidup saya,positif
+"Luar biasa, saya suka sekali",positif
+Pengiriman cepat dan aman,positif
+Saya kecewa dengan layanan ini,negatif
+Barangnya rusak saat sampai,negatif
+"Sangat buruk, tidak rekomended",negatif
+Pelayanannya sangat lambat,negatif
+Aplikasi ini sering error,negatif
+Saya benci produk ini,negatif
+Hari yang sangat menyedihkan,negatif
+Tidak sesuai dengan deskripsi,negatif
+Jangan beli di sini,negatif
+Sangat puas dengan hasilnya,positif
+Mantap banget pokoknya,positif
+Bagus sekali barangnya,positif
+Kurang memuaskan,negatif
+Jelek sekali kualitasnya,negatif
